@@ -24,7 +24,6 @@
 2. 按下方「模型」表把权重放到 `models/` 对应位置（默认从 hf-mirror 拉取）。
 3. 双击 `启动桌宠工坊.bat`（或 `.\.venv\Scripts\python.exe app.py`）；如需 API 通道 / 对话，在右上角「API 设置」填入自己的 Base URL 与 API Key（仅保存到本机 `data/settings/llm.json`）。
 
-## 打包成品：Q版桌宠工坊（`app.py`）
 
 **启动**：双击 `启动桌宠工坊.bat`，或 `.\.venv\Scripts\python.exe app.py`。启动后当前 Q 版成品 `exusiai_stand` 会先出现在桌面右下角。
 
