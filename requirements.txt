@@ -1,0 +1,18 @@
+# 本地 SD 通道（chibi 底模 + ControlNet OpenPose + IP-Adapter）
+torch==2.5.1
+diffusers==0.31.0
+transformers==4.46.3
+huggingface_hub==0.26.2
+safetensors
+accelerate
+onnxruntime==1.20.1
+
+# 图像大模型 API 通道（Seedream / OpenAI 兼容协议）与大模型对话
+requests
+
+# 图像处理
+Pillow
+numpy
+
+# 桌宠窗口与工坊向导
+PyQt6==6.7.1

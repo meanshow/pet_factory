@@ -1,0 +1,25 @@
+# ---------- Python / 虚拟环境 ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ---------- 本地大模型权重（约 8 GB，不入库；清单见 README） ----------
+models/
+
+# ---------- 运行期数据（生成产物、缓存、含 API Key 的配置） ----------
+data/
+_work/
+
+# ---------- 临时实验脚本 / 日志 ----------
+_*.py
+tools_make_compare.py
+tools_preview_frames.py
+*.log
+*.tmp
+
+# ---------- 系统文件 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
