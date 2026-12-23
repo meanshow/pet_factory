@@ -24,7 +24,6 @@
 2. 按下方「模型」表把权重放到 `models/` 对应位置（默认从 hf-mirror 拉取）。
 3. 双击 `启动桌宠工坊.bat`（或 `.\.venv\Scripts\python.exe app.py`）；如需 API 通道 / 对话，在右上角「API 设置」填入自己的 Base URL 与 API Key（仅保存到本机 `data/settings/llm.json`）。
 
-
 **启动**：双击 `启动桌宠工坊.bat`，或 `.\.venv\Scripts\python.exe app.py`。启动后当前 Q 版成品 `exusiai_stand` 会先出现在桌面右下角。
 
 **一条完整流程**（界面里四步）：
@@ -36,40 +35,6 @@
 
 所有动作仍是一张锚帧 + 程序化形变（idle 呼吸 / wave 摆动 / hop 六阶段 / sleep 闭眼慢呼吸 / drag 悬挂），一致性 100%。
 也可以从右侧「已有桌宠」列表直接启动旧桌宠（含 `exusiai_stand`、`exusiai6` 等）。
-
-**大模型对话 + 形象特征**：
-
-- 右上角「API 设置」：填任意 **OpenAI 兼容**服务的 Base URL / API Key / 对话模型；要「看图提取形象特征」再填视觉模型（留空复用对话模型）。内置 OpenAI、DeepSeek、通义千问、智谱、Kimi、硅基流动、本地 Ollama 预设，可点「测试连接」。
-- 生成桌宠后：若视觉模型可用，会用**原始立绘**自动提取形象特征档案 `character.json`（称呼 / 外形 / 性格 / 口吻 / 口头禅，保存到宠物目录）；不可用时用本地发色标签兜底，可在界面里手改。
-- **右键点桌宠 →「和 XX 聊天…」**（或完成页「和 TA 聊天」）：独立聊天窗口，流式输出，人设由 `character.json` 注入。问它「你的头发/眼睛/衣服是什么样」会按档案里的形象特征用角色第一人称回答。聊天记录存 `chat.json`，可「清空」；「特征档案」可随时编辑，改完立即生效。
-- 未配置 API 时也能生成桌宠，只是聊天窗口会提示去配置。
-
-**新增文件**：`app.py`、`启动桌宠工坊.bat`、`pipeline/petbuild.py`（锚帧→五动作）、`pipeline/petgen.py`（任意图→Q 版候选 + 完整画幅抠图）、`pipeline/llm.py`（OpenAI 兼容流式对话 / 视觉特征 / 档案存取）、`player/workshop.py`（工坊向导）、`player/chat_window.py`（聊天窗）、`player/dialogs.py`（API 设置 / 特征档案编辑）、`player/ui_common.py`。
-`player/pet_window.py` 的 `PetWindow` 新增可选参数 `on_chat=None`：传入回调后右键/托盘菜单顶部出现「和 XX 聊天…」；命令行 `main.py --pet ...` 用法不变。
-
-**自测**：`.\.venv\Scripts\python.exe tools\selftest_app.py`（mock 大模型 + 离屏 GUI 全流程）；加 `--real` 会用 `C:\Users\lenovo\Downloads\1752992458778.jpeg` 真跑一遍 SD 出图→建桌宠→对话。API 配置保存在 `data/settings/llm.json`（含 Key，勿外传）。
-
-**挥手 / 拖拽动作（2026-12-17 修正）**：旧版 wave 只是绕脚底 ±6° 摆 10 帧、drag 只是 -4° 上移 8px，在 200px 桌面上几乎看不出变化（尤其是手抱在胸前、长发宽的立绘）。现在改为：wave = 绕脚底 ±10° 摆 16 帧 + 3px 上浮（fps 12），drag = 绕上身倾斜 8~12°、缩到 94%、悬空上移的 4 帧轻晃（fps 4），并在 `to_canvas` 里预留左右各 64px 让摆动不被裁边。已生成的旧桌宠可用 `tools/remotion_pet.py --pet data/pets/<id>` 重做（`m3` 与 `exusiai_stand` 已更新）。
-为什么不直接让 AI 重画一张"抬手挥手/被拎起"的姿势图：实测 txt2img 会换衣服换发型（割裂），ControlNet img2img 又抬不起手（姿势锁死），所以保持"单锚帧 + 明显几何形变"，角色 100% 一致。
-
-```
-D:\desktop\炼丹房\人工智能实践\pet_factory
-├─ config.py              路径与参数（模型、画布尺寸、出图尺寸）
-├─ main.py                播放器入口
-├─ pipeline/
-│   ├─ matting.py         isnet-anime 抠图 + 边缘修正
-│   ├─ preprocess.py      校验、归一化画布（768×1024，脚底对齐）
-│   ├─ generate.py        SD1.5 + IP-Adapter 出图
-│   ├─ scoring.py         CLIP 相似度 + 主色匹配 + Q 版体态打分
-│   ├─ tags.py            从定稿提取发色标签
-│   ├─ actions.py         6 组动作帧（按姿势重出图 + 择优 + 眨眼局部改写）
-│   ├─ assets.py          统一画布、抠图、meta.json
-│   └─ colorfix.py        Lab 配色迁移（实验性，默认未启用）
-├─ player/pet_window.py   透明窗口 / 帧动画 / 交互状态机 / 托盘
-├─ tools/build_pet.py     端到端命令行：一张图 → data/pets/<id>
-├─ models/                权重（见下表，共约 4.7GB）
-└─ data/pets/mypet/       产物：frames/*.png + meta.json
-```
 
 ## 环境
 
